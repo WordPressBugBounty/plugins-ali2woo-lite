@@ -10,6 +10,7 @@ use AliNext_Lite\Settings;
  * @var array $currencies
  * @var array $description_import_modes
  * @var array $pricing_rule_sets
+ * @var array $pricing_rule_descriptions
  * @var array $errors
  * @var string $close_link
  * @var array $shippingModes
@@ -40,25 +41,6 @@ use AliNext_Lite\Settings;
         <?php wp_nonce_field(AbstractController::PAGE_NONCE_ACTION, AbstractController::NONCE); ?>
         <input type="hidden" name="wizard_form" value="1"/>
         
-
-        <div class="a2wl-card">
-            <div class="a2wl-field">
-                <div class="a2wl-field__label">
-                    <?php echo esc_html_x('AliExpress account', 'Wizard', 'ali2woo'); ?>
-                </div>
-                <div class="a2wl-field__control a2wl-size--long">
-                      <span class="a2wl-help" data-title="<?php echo esc_attr_x(
-                              'Connect your AliExpress account in settings to import products and fulfill orders automatically.',
-                              'Wizard',
-                              'ali2woo'
-                      ); ?>"></span>
-                    <a href="<?php echo esc_url(admin_url('admin.php?page=a2wl_setting&subpage=account')); ?>" target="_blank">
-                        <?php echo esc_html_x('connect your account', 'Wizard', 'ali2woo'); ?>
-                    </a>
-                </div>
-            </div>
-        </div>
-
         <div class="a2wl-card">
             <div class="a2wl-field">
                 <div class="a2wl-field__label">
@@ -142,18 +124,19 @@ use AliNext_Lite\Settings;
                 </div>
                 <div class="a2wl-field__control">
                     <span class="a2wl-help" data-title="<?php echo esc_attr_x(
-                            'Choose how to set product pricing',
+                            'Choose how to set product pricing. You can fine-tune pricing later in AliNext (Lite version) → Pricing Rules, including per-category and price-range formulas.',
                             'Wizard',
                             'ali2woo'
                     ); ?>"></span>
                     <select name="a2wl_pricing_rules" id="a2wl_pricing_rules" class="a2wl-size--long">
                         <?php foreach ($pricing_rule_sets as $code => $name): ?>
-                            <option value="<?php echo esc_attr($code); ?>" <?php selected('low-ticket-fixed-3000', $code); ?>>
+                            <option value="<?php echo esc_attr($code); ?>" <?php selected('safe-start-x3', $code); ?>>
                                 <?php echo esc_html($name); ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
                 </div>
+                <div class="a2wl-field__desc" id="a2wl_pricing_rules_desc"></div>
 
             </div>
         </div>
@@ -380,6 +363,21 @@ use AliNext_Lite\Settings;
             closeBtn.addEventListener('click', function () {
                 window.location.href = "<?php echo esc_url($close_link); ?>";
             });
+        }
+
+        let pricingSelect = document.getElementById('a2wl_pricing_rules');
+        let pricingDesc = document.getElementById('a2wl_pricing_rules_desc');
+        let pricingDescriptions = <?php echo wp_json_encode($pricing_rule_descriptions ?? [], JSON_UNESCAPED_UNICODE); ?>;
+
+        function updatePricingDescription() {
+            if (pricingSelect && pricingDesc && pricingDescriptions[pricingSelect.value]) {
+                pricingDesc.textContent = pricingDescriptions[pricingSelect.value];
+            }
+        }
+
+        if (pricingSelect && pricingDesc) {
+            pricingSelect.addEventListener('change', updatePricingDescription);
+            updatePricingDescription();
         }
     });
 </script>

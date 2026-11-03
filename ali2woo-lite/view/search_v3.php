@@ -1,7 +1,6 @@
 <?php
 // phpcs:ignoreFile WordPress.Security.EscapeOutput.OutputNotEscaped
 
-use AliNext_Lite\AbstractAdminPage;
 use AliNext_Lite\ImportedProductService;
 use AliNext_Lite\TipOfDay;
 
@@ -32,7 +31,6 @@ use AliNext_Lite\TipOfDay;
         
 
         <form class="search-panel" method="GET" id="a2wl-search-form">
-            <?php wp_nonce_field(AbstractAdminPage::PAGE_NONCE_ACTION, AbstractAdminPage::NONCE); ?>
             <input type="hidden" name="page" id="page" value="<?php echo $page; ?>" />
             <input type="hidden" name="cur_page" id="cur_page" value="<?php echo $curPage; ?>" />
             <input type="hidden" name="a2wl_sort" id="a2wl_sort" value="<?php echo $filter['sort']; ?>" />
@@ -65,11 +63,29 @@ use AliNext_Lite\TipOfDay;
             <div class="search-panel-body">
                 <div class="search-panel-simple">
                     <div class="search-panel-inputs">
-                        <input class="form-control" type="text" name="a2wl_keywords" class="search-keyword" id="a2wl_keywords" placeholder="<?php  esc_html_e('Enter Keywords', 'ali2woo');?>" value="<?php echo esc_attr(isset($filter['keywords']) ? $filter['keywords'] : ""); ?>">
+                        <input type="text" name="a2wl_keywords" class="form-control search-keyword" id="a2wl_keywords" autocomplete="off" placeholder="<?php  esc_html_e('Enter Keywords', 'ali2woo');?>" value="<?php echo esc_attr( $filter['keywords'] ?? "" ); ?>">
                         <select id="a2wl_category" class="form-control" name="a2wl_category" aria-invalid="false">
-                            <?php foreach ($categories as $cat): ?>
-                                <option value="<?php echo $cat['id']; ?>" <?php if (isset($filter['category']) && $filter['category'] == $cat['id']): ?>selected="selected"<?php endif;?>><?php if (intval($cat['level']) > 1): ?> - <?php endif;?><?php echo $cat['name']; ?></option>
-                            <?php endforeach;?>
+                            <?php
+                            $a2wl_render_option = function ($cat) use ($filter) {
+                                $selected = (isset($filter['category']) && $filter['category'] == $cat['id']) ? ' selected="selected"' : '';
+                                $indent = max(0, intval($cat['level']) - 1);
+                                echo '<option value="' . esc_attr($cat['id']) . '"' . $selected . '>' . esc_html(str_repeat('&nbsp;&nbsp;', $indent) . $cat['name']) . '</option>';
+                            };
+                            foreach (($categories['ungrouped'] ?? array()) as $a2wl_cat) {
+                                $a2wl_render_option($a2wl_cat);
+                            }
+                            foreach (($categories['groups'] ?? array()) as $a2wl_group) {
+                                if (empty($a2wl_group['children'])) {
+                                    $a2wl_render_option($a2wl_group);
+                                    continue;
+                                }
+                                echo '<optgroup label="' . esc_attr($a2wl_group['name']) . '">';
+                                foreach ($a2wl_group['children'] as $a2wl_cat) {
+                                    $a2wl_render_option($a2wl_cat);
+                                }
+                                echo '</optgroup>';
+                            }
+                            ?>
                         </select>
                     </div>
                     <div class="search-panel-buttons">
@@ -268,6 +284,18 @@ use AliNext_Lite\TipOfDay;
                 <?php if (!$load_products_result['total']): ?>
                     <p><?php esc_html_e('products not found', 'ali2woo');?></p>
                 <?php else: ?>
+                    <?php
+                    $a2wl_cat_names = array();
+                    foreach (($categories['groups'] ?? array()) as $a2wl_group) {
+                        $a2wl_cat_names[$a2wl_group['id']] = $a2wl_group['name'];
+                        foreach ($a2wl_group['children'] as $a2wl_child) {
+                            $a2wl_cat_names[$a2wl_child['id']] = $a2wl_child['name'];
+                        }
+                    }
+                    foreach (($categories['ungrouped'] ?? array()) as $a2wl_child) {
+                        $a2wl_cat_names[$a2wl_child['id']] = $a2wl_child['name'];
+                    }
+                    ?>
                     <?php $row_ind = 0;
                     $ind = 0;?>
                     <?php foreach ($load_products_result['products'] as $product): ?>
@@ -326,6 +354,26 @@ use AliNext_Lite\TipOfDay;
                             </div>
                             <div class="product-card__body">
                                 <div class="product-card__meta">
+                                    <?php
+                                    $a2wl_product_cats = array();
+                                    if (!empty($product['category_id']) && is_array($product['category_id'])) {
+                                        foreach ($product['category_id'] as $a2wl_cid) {
+                                            if (isset($a2wl_cat_names[$a2wl_cid])) {
+                                                $a2wl_cat_url = add_query_arg(array(
+                                                    'page' => $page,
+                                                    'a2wl_search' => '1',
+                                                    'a2wl_keywords' => $filter['keywords'] ?? '',
+                                                    'a2wl_category' => $a2wl_cid,
+                                                    'a2wl_sort' => $filter['sort'],
+                                                    'a2wl_shipTo' => $filter['shipTo'],
+                                                ), admin_url('admin.php'));
+                                                $a2wl_product_cats[] = '<a href="' . esc_url($a2wl_cat_url) . '">' . esc_html($a2wl_cat_names[$a2wl_cid]) . '</a>';
+                                            }
+                                        }
+                                    }
+                                    if ($a2wl_product_cats) : ?>
+                                        <div class="product-card__categories"><?php echo implode(' &gt; ', $a2wl_product_cats); ?></div>
+                                    <?php endif; ?>
                                     <div class="product-card__title"><a href="<?php echo $product['affiliate_url'] ?>" target="_blank"><?php echo $product['title']; ?></a></div>
                                 </div>
                                 <div class="product-card__price-wrapper">
@@ -334,16 +382,6 @@ use AliNext_Lite\TipOfDay;
                                         <?php if (!empty($product['local_regular_price'])): ?><span class="product-card__discount"><?php echo $out_curr; ?><?php echo $product['local_regular_price']; ?></span><?php endif;?>
                                     </h4>
                                 </div>
-                                <?php /*
-                                <span class="product-card__subtitle">
-                                    <div>
-                                        <div class="product-card-shipping-info"<?php if (isset($product[ImportedProductService::FIELD_COUNTRY_TO])): ?> data-country="<?php echo $product[ImportedProductService::FIELD_COUNTRY_TO] ?>"<?php endif;?>>
-                                            <div class="shipping-title"><?php  esc_html_e('Choose shipping country', 'ali2woo');?></div>
-                                            <div class="delivery-time"></div>
-                                        </div>
-                                    </div>
-                                </span>
-                                */ ?>
                                 <div class="product-card__meta-wrapper">
                                     <div class="product-card__rating">
                                         <?php for ($i = 0; $i < round($product['evaluateScore']); $i++): ?>
@@ -383,18 +421,6 @@ if (0 < $row_ind && $row_ind < 4) {
     echo '</div>';
 }
 ?>
-                    <?php if (isset($filter['country'])): ?>
-                        <script>
-                            (function ($) {
-                                $(function () {
-                                    chech_products_view();
-                                    $(window).scroll(function () {
-                                        chech_products_view();
-                                    });
-                                });
-                            })(jQuery);
-                        </script>
-                    <?php endif;?>
                 <?php endif;?>
             <?php endif;?>
 

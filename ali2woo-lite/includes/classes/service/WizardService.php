@@ -47,7 +47,7 @@ class WizardService
         set_setting('not_import_description', $mode === 'use_spec');
         set_setting('not_import_description_images', $mode === 'use_spec');
 
-        $pricingRules = $post['a2wl_pricing_rules'] ?? 'low-ticket-fixed-3000';
+        $pricingRules = $post['a2wl_pricing_rules'] ?? 'safe-start-x3';
         $addShipping = isset($post['a2wl_add_shipping_to_product']);
 
         $this->setupPricingRules($pricingRules, $addShipping);
@@ -88,15 +88,36 @@ class WizardService
 
         $this->PriceFormulaRepository->deleteAll();
 
-        if ($pricingRules === 'low-ticket-fixed-3000') {
+        if ($pricingRules === 'safe-start-x3') {
             $defaultRule = [
                 'value' => 3,
                 'sign' => '*',
-                'compared_value' => 1,
+                'compared_value' => 3.5,
                 'compared_sign' => '*'
             ];
             $formula = $this->PriceFormulaFactory->createFormulaFromData($defaultRule);
             $this->PriceFormulaRepository->setDefaultFormula($formula);
+            set_setting('price_cents', 99);
+        } else if ($pricingRules === 'aggressive-x4') {
+            $defaultRule = [
+                'value' => 4,
+                'sign' => '*',
+                'compared_value' => 4.5,
+                'compared_sign' => '*'
+            ];
+            $formula = $this->PriceFormulaFactory->createFormulaFromData($defaultRule);
+            $this->PriceFormulaRepository->setDefaultFormula($formula);
+            set_setting('price_cents', 99);
+        } else if ($pricingRules === 'fixed-plus-10') {
+            $defaultRule = [
+                'value' => 10,
+                'sign' => '+',
+                'compared_value' => 15,
+                'compared_sign' => '+'
+            ];
+            $formula = $this->PriceFormulaFactory->createFormulaFromData($defaultRule);
+            $this->PriceFormulaRepository->setDefaultFormula($formula);
+            set_setting('price_cents', -1);
         }
         
     }
@@ -115,8 +136,16 @@ class WizardService
                 'import_desc' => esc_html_x('Use AliExpress description', 'Wizard', 'ali2woo'),
             ],
             'pricing_rule_sets' => [
+                'safe-start-x3' => esc_html_x('Multiply by 3 (recommended)', 'Wizard', 'ali2woo'),
+                'aggressive-x4' => esc_html_x('Multiply by 4', 'Wizard', 'ali2woo'),
+                'fixed-plus-10' => esc_html_x('Add fixed amount', 'Wizard', 'ali2woo'),
                 'no' => esc_html_x('Skip for now', 'Wizard', 'ali2woo'),
-                'low-ticket-fixed-3000' => esc_html_x('Fixed markup 300%', 'Wizard', 'ali2woo'),
+            ],
+            'pricing_rule_descriptions' => [
+                'safe-start-x3' => _x('Recommended for beginners. Sells products at 3× the AliExpress price. Example: $10 → $29.99.', 'Wizard', 'ali2woo'),
+                'aggressive-x4' => _x('For cheap impulse products under $5 promoted with TikTok or Reels ads. Example: $4 → $15.99.', 'Wizard', 'ali2woo'),
+                'fixed-plus-10' => _x('For products over $20: adds $10 to the price and $15 to the compare-at price. Example: $25 → $34.99.', 'Wizard', 'ali2woo'),
+                'no' => _x('Imports products with AliExpress prices as-is. Configure pricing rules before running ads, otherwise you risk selling at a loss.', 'Wizard', 'ali2woo'),
             ],
             'shippingModes' => [
                 'no' => esc_html_x('No need', 'Wizard', 'ali2woo'),

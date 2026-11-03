@@ -20,6 +20,7 @@ class SearchPageController extends AbstractAdminPage
         protected Country $CountryModel,
         protected PermanentAlertService $PermanentAlertService,
         protected TipOfDayService $TipOfDayService,
+        protected CategoryHelper $CategoryHelper,
         
         protected PromoService $PromoService,
         
@@ -54,7 +55,6 @@ class SearchPageController extends AbstractAdminPage
 
         $filter = [];
         if (!empty($_GET['a2wl_search'])) {
-            check_admin_referer(self::PAGE_NONCE_ACTION, self::NONCE);
             $filter = array_merge($filter, $_GET);
             if (isset($filter['cur_page'])) {
                 unset($filter['cur_page']);
@@ -76,6 +76,10 @@ class SearchPageController extends AbstractAdminPage
             unset($filter[$key]);
             $filter[$new_key] = wp_unslash($val);
             if (in_array($new_key, $adv_search_field)) {
+                // shipTo=US is added automatically and does not mean advanced search
+                if ($new_key === 'shipTo' && $val === 'US') {
+                    continue;
+                }
                 $adv_search = true;
             }
         }
@@ -88,6 +92,11 @@ class SearchPageController extends AbstractAdminPage
             $filter['shipTo'] = "US";
         }
 
+        $filter['keywords'] = isset($filter['keywords']) ? trim($filter['keywords']) : '';
+        if ($filter['keywords'] === '') {
+            unset($filter['keywords']);
+        }
+
         $page = isset($_GET['cur_page']) && intval($_GET['cur_page']) ? intval($_GET['cur_page']) : 1;
         $per_page = 20;
         if (a2wl_check_defined('A2WL_PRODUCT_SEARCH_LIMIT')) {
@@ -95,8 +104,16 @@ class SearchPageController extends AbstractAdminPage
         }
 
         if (!empty($_REQUEST['a2wl_search'])) {
-            check_admin_referer(self::PAGE_NONCE_ACTION, self::NONCE);
-            $load_products_result = $this->AliexpressModel->load_products($filter, $page, $per_page);
+            $has_keywords = !empty($filter['keywords']);
+            $has_category = isset($filter['category']) && strval($filter['category']) !== '0';
+
+            if (!$has_keywords && !$has_category) {
+                $load_products_result = ResultBuilder::buildError(
+                    esc_html__('Please enter some search keywords or select item from category list!', 'ali2woo')
+                );
+            } else {
+                $load_products_result = $this->AliexpressModel->load_products($filter, $page, $per_page);
+            }
         } else {
             $load_products_result = ResultBuilder::buildError(
                 esc_html__('Please enter some search keywords or select item from category list!', 'ali2woo')
@@ -196,7 +213,7 @@ class SearchPageController extends AbstractAdminPage
         }
         $result = isset($result["categories"]) && is_array($result["categories"]) ? $result["categories"] : array();
         array_unshift($result, array("id" => "0", "name" => "All categories", "level" => 1));
-        return $result;
+        return $this->CategoryHelper->group_categories($result);
     }
 
 }

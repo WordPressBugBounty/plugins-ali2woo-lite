@@ -39,6 +39,10 @@ class AliexpressTokenValidationService
      */
     public function validate(): void
     {
+        if (EditionHelper::isLite()) {
+            return;
+        }
+
         $token = $this->TokenStore->defaultToken();
 
         if (!$token) {

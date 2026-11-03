@@ -442,9 +442,45 @@ body[class*="page_a2w"]{
     padding-right: 15px;
 }
 
+.a2wl-content .search-panel-buttons .btn{
+    height: 32px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    box-sizing: border-box;
+}
+
+.a2wl-content .search-panel-inputs input[type="text"].form-control{
+    height: 32px;
+    min-height: 32px;
+    line-height: 20px;
+    padding: 4px 8px;
+    box-sizing: border-box;
+    margin: 0;
+}
+
 .a2wl-content .search-panel-inputs select{
-    position: relative;
-    left: -3px;
+    min-height: 32px;
+    margin-left: 0;
+}
+
+.a2wl-content .product-card__categories{
+    font-size: 12px;
+    line-height: 16px;
+    color: #8a97a5;
+    margin-bottom: 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.a2wl-content .product-card__categories a{
+    color: #8a97a5;
+    text-decoration: underline;
+}
+
+.a2wl-content .product-card__categories a:hover{
+    color: #1a81c5;
+    text-decoration: underline;
 }
 
 .a2wl-content .search-panel-buttons{

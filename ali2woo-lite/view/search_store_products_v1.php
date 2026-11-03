@@ -199,16 +199,7 @@ use AliNext_Lite\TipOfDay;
                                         <?php if (!empty($product['local_regular_price'])): ?><span class="product-card__discount"><?php echo $out_curr; ?><?php echo $product['local_regular_price']; ?></span><?php endif;?>
                                     </h4>
                                 </div>
-                                
-                                <span class="product-card__subtitle">
-                                    <div>
-                                        <div class="product-card-shipping-info"<?php if (isset($product[ImportedProductService::FIELD_COUNTRY_TO])): ?> data-country="<?php echo $product[ImportedProductService::FIELD_COUNTRY_TO] ?>"<?php endif;?>>
-                                            <div class="shipping-title"><?php  esc_html_e('Choose shipping country', 'ali2woo');?></div>
-                                            <div class="delivery-time"></div>
-                                        </div>
-                                    </div>
-                                </span>
-                                
+
                                 <div class="product-card__meta-wrapper">
                                     <div class="product-card__rating">
                                         <?php for ($i = 0; $i < round($product['evaluateScore']); $i++): ?>
@@ -248,18 +239,6 @@ if (0 < $row_ind && $row_ind < 4) {
     echo '</div>';
 }
 ?>
-                    <?php if (isset($filter['country'])): ?>
-                        <script>
-                            (function ($) {
-                                $(function () {
-                                    chech_products_view();
-                                    $(window).scroll(function () {
-                                        chech_products_view();
-                                    });
-                                });
-                            })(jQuery);
-                        </script>
-                    <?php endif;?>
                 <?php endif;?>
             <?php endif;?>
 

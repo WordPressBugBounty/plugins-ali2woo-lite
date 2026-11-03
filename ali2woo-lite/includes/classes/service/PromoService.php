@@ -27,13 +27,13 @@ class PromoService
         return [
             'full_plugin_link' => 'https://ali2woo.com/pricing/?utm_source=lite&utm_medium=plugin_promo&utm_campaign=alinext-lite',
             'promo_image_url' => A2WL()->plugin_url() . '/assets/img/alinext-plugin-box-268.jpg',
-            'title' => 'AliNext full version',
+            'title' => 'Get Full Version',
             'description' => $this->generateDescriptionHtml(),
             'local_price' => '9.00',
             'local_regular_price' => '22.00',
             'currency' => 'EUR',
             'evaluateScore' => 4.8,
-            'purchases' => 92144,
+            'purchases' => 102778,
             'button_cta' => 'Get Full Version',
         ];
     }

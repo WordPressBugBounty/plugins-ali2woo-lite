@@ -2081,6 +2081,60 @@ msgctxt "Setting title"
 msgid "Skip empty reviews"
 msgstr ""
 
+#: includes/classes/service/WizardService.php:2086
+msgctxt "Wizard"
+msgid "Skip for now"
+msgstr ""
+
+#: includes/classes/service/WizardService.php:2087
+msgctxt "Wizard"
+msgid "Multiply by 3 (recommended)"
+msgstr ""
+
+#: includes/classes/service/WizardService.php:2088
+msgctxt "Wizard"
+msgid "Multiply by 4"
+msgstr ""
+
+#: includes/classes/service/WizardService.php:2089
+msgctxt "Wizard"
+msgid "Add fixed amount"
+msgstr ""
+
+#: includes/classes/service/WizardService.php:2091
+msgctxt "Wizard"
+msgid "Recommended for beginners. Sells products at 3× the AliExpress price — covers fees, shipping, ads and returns. Example: $10 → $29.99."
+msgstr ""
+
+#: includes/classes/service/WizardService.php:2092
+msgctxt "Wizard"
+msgid "For cheap impulse products under $5 promoted with TikTok or Reels ads. Example: $4 → $15.99."
+msgstr ""
+
+#: includes/classes/service/WizardService.php:2093
+msgctxt "Wizard"
+msgid "For products over $20: adds $10 to the price and $15 to the compare-at price. Example: $25 → $34.99."
+msgstr ""
+
+#: includes/classes/service/WizardService.php:2094
+msgctxt "Wizard"
+msgid "Imports products with AliExpress prices as-is. Configure pricing rules before running ads, otherwise you risk selling at a loss."
+msgstr ""
+
+#: view/wizard.php:170
+msgctxt "Wizard"
+msgid ""
+"Choose how to set product pricing. You can fine-tune pricing later in "
+"AliNext (Lite version) → Pricing Rules, including per-category and price-range formulas."
+msgstr ""
+
+#: view/wizard.php:170
+msgctxt "Wizard"
+msgid ""
+"Choose how to set product pricing. You can fine-tune pricing later in "
+"AliNext (Lite version) → Pricing Rules, including per-category and price-range formulas."
+msgstr ""
+
 #: view/settings/reviews.php:200
 msgctxt "Setting title"
 msgid "Skip reviews with keywords"

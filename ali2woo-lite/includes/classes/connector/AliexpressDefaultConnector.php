@@ -15,7 +15,9 @@ class AliexpressDefaultConnector extends AbstractConnector
     public function load_product(string $product_id, array $params = []): array
     {
         try {
-            $this->get_access_token();
+            if ($this->require_access_token()) {
+                $this->get_access_token();
+            }
 
             $params['product_id'] = $product_id;
             $request_url = RequestHelper::build_request('get_product', $params);
@@ -71,7 +73,9 @@ class AliexpressDefaultConnector extends AbstractConnector
     public function load_products(array $filter, $page = 1, $per_page = 20, $params = [])
     {
         try {
-            $this->get_access_token();
+            if ($this->require_access_token()) {
+                $this->get_access_token();
+            }
 
             $request_url = RequestHelper::build_request(
                 'get_products',
@@ -464,6 +468,11 @@ class AliexpressDefaultConnector extends AbstractConnector
         }
 
         return $token->accessToken;
+    }
+
+    private function require_access_token(): bool
+    {
+        return !EditionHelper::isLite();
     }
 
 }

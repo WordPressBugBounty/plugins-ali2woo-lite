@@ -20,6 +20,7 @@ use AliNext_Lite\Attachment;
 use AliNext_Lite\BackgroundProcessFactory;
 use AliNext_Lite\CommonSettingService;
 use AliNext_Lite\Country;
+use AliNext_Lite\CategoryHelper;
 use AliNext_Lite\CriticalMessageService;
 use AliNext_Lite\DeliveryTimeController;
 use AliNext_Lite\ExitSurveyService;
@@ -159,6 +160,7 @@ return [
 
     /* models */
     'AliNext_Lite\Attachment' => create(Attachment::class),
+    'AliNext_Lite\CategoryHelper' => create(CategoryHelper::class),
     'AliNext_Lite\Country' => create(Country::class),
     'AliNext_Lite\ProductChange' => create(ProductChange::class),
     'AliNext_Lite\ProductImport' => create(ProductImport::class),
@@ -300,6 +302,7 @@ return [
         ->constructor(
             get(ProductShippingDataRepository::class),
             get(BackgroundProcessFactory::class),
+            get(CriticalMessageService::class),
         ),
     'AliNext_Lite\ProductService' => create(ProductService::class)
         ->constructor(
@@ -477,6 +480,7 @@ return [
             get(Country::class),
             get(PermanentAlertService::class),
             get(TipOfDayService::class),
+            get(CategoryHelper::class),
             
             get(PromoService::class),
             
@@ -487,6 +491,7 @@ return [
             get(Country::class),
             get(PermanentAlertService::class),
             get(TipOfDayService::class),
+            get(CategoryHelper::class),
             
             get(PromoService::class),
             

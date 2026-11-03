@@ -186,6 +186,10 @@ return array(
 		'version' => 'dev-main',
 		'path'    => $baseDir . '/includes/classes/enum/Capability.php'
 	),
+	'AliNext_Lite\\CategoryHelper' => array(
+		'version' => 'dev-main',
+		'path'    => $baseDir . '/includes/classes/utils/CategoryHelper.php'
+	),
 	'AliNext_Lite\\CommonSettingService' => array(
 		'version' => 'dev-main',
 		'path'    => $baseDir . '/includes/classes/service/setting/CommonSettingService.php'

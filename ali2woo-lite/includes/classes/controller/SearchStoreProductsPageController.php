@@ -19,6 +19,7 @@ class SearchStoreProductsPageController extends AbstractAdminPage
         protected Country $CountryModel,
         protected PermanentAlertService $PermanentAlertService,
         protected TipOfDayService $TipOfDayService,
+        protected CategoryHelper $CategoryHelper,
         
         protected PromoService $PromoService,
         
@@ -164,7 +165,7 @@ class SearchStoreProductsPageController extends AbstractAdminPage
         }
         $result = isset($result["categories"]) && is_array($result["categories"]) ? $result["categories"] : array();
         array_unshift($result, array("id" => "0", "name" => "All categories", "level" => 1));
-        return $result;
+        return $this->CategoryHelper->group_categories($result);
     }
 
 }

@@ -51,6 +51,7 @@ return array(
     'AliNext_Lite\\BaseJobWithWorkers' => $baseDir . '/includes/classes/job/BaseJobWithWorkers.php',
     'AliNext_Lite\\BlankConverter' => $baseDir . '/includes/classes/controller/BlankConverter.php',
     'AliNext_Lite\\Capability' => $baseDir . '/includes/classes/enum/Capability.php',
+    'AliNext_Lite\\CategoryHelper' => $baseDir . '/includes/classes/utils/CategoryHelper.php',
     'AliNext_Lite\\CommonSettingService' => $baseDir . '/includes/classes/service/setting/CommonSettingService.php',
     'AliNext_Lite\\Constants' => $baseDir . '/includes/classes/utils/Constants.php',
     'AliNext_Lite\\Country' => $baseDir . '/includes/classes/model/Country.php',

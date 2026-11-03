@@ -16,13 +16,16 @@ class MigrateService
 {
     private ProductShippingDataRepository $ProductShippingDataRepository;
     private BackgroundProcessFactory $BackgroundProcessFactory;
+    private CriticalMessageService $CriticalMessageService;
 
     public function __construct(
         ProductShippingDataRepository $ProductShippingDataRepository,
         BackgroundProcessFactory $BackgroundProcessFactory,
+        CriticalMessageService $CriticalMessageService,
     ) {
         $this->ProductShippingDataRepository = $ProductShippingDataRepository;
         $this->BackgroundProcessFactory = $BackgroundProcessFactory;
+        $this->CriticalMessageService = $CriticalMessageService;
 
         $this->migrate();
     }
@@ -57,6 +60,10 @@ class MigrateService
 
         if (version_compare($cur_version, "3.7.3", '<')) {
             $this->migrate_to_373();
+        }
+
+        if (version_compare($cur_version, "3.7.5", '<')) {
+            $this->migrate_to_375();
         }
 
         if (version_compare($cur_version, A2WL()->version, '<')) {
@@ -139,6 +146,13 @@ class MigrateService
             $process->pushToQueue()->save()->dispatch();
         } catch (Throwable $e) {
             a2wl_error_log('[AlicdnUrlMigrate] Failed to dispatch migration job: ' . $e->getMessage());
+        }
+    }
+
+    public function migrate_to_375(): void
+    {
+        if (EditionHelper::isLite()) {
+            $this->CriticalMessageService->clear();
         }
     }
 }

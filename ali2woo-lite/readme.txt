@@ -1,4 +1,4 @@
-=== AliNext - WooCommerce Dropshipping Plugin for AliExpress ===
+=== AliNext – AliExpress Dropshipping Plugin for WooCommerce ===
 Contributors: ali2woo
 Tags: aliexpress dropshipping plugin, dropshipping plugin, aliexpress dropshipping, woocommerce dropshipping​, dropshipping
 Requires at least: 5.9
@@ -7,13 +7,13 @@ License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Stable tag: trunk
 Requires PHP: 8.0
-WC tested up to: 11.1
+WC tested up to: 11.2
 WC requires at least: 5.0
 
-The WooCommerce Dropshipping Plugin for AliExpress trusted by 200,000+ stores. Fast import, reviews, pricing rules & automated order fulfillment.
+AliNext is an AliExpress Dropshipping Plugin for WooCommerce trusted by 200,000+ stores. Fast import, reviews, pricing rules & automated order fulfillment.
 
 == Description ==
-The WooCommerce Dropshipping Plugin for AliExpress trusted by 200,000+ stores. Fast import, reviews, pricing rules & automated order fulfillment.
+AliNext is an AliExpress Dropshipping Plugin for WooCommerce trusted by 200,000+ stores. Fast import, reviews, pricing rules & automated order fulfillment.
 
 AliNext is the evolved version of the popular Ali2Woo plugin. Import products from AliExpress with reviews, set smart pricing rules, automate order fulfillment and unlock 60+ features designed specifically for AliExpress dropshipping.
 
@@ -210,6 +210,12 @@ If you are currently using another solution and want not only to load new items 
 = How do I fetch AliExpress products into WooCommerce with AliNext? =
 Go to AliNext > Import and paste the item URL or ID. You can also use the free browser extension to add items directly browsing the marketplace.
 
+= Is this plugin officially integrated with the AliExpress API? =
+Yes. This plugin is built on the official AliExpress Open Platform API. It is a registered application within the AliExpress developer ecosystem and has been granted the necessary API permissions to provide its features. This ensures a stable and legitimate connection to AliExpress services.
+
+= Does this plugin have an official app on the AliExpress platform? =
+Yes. The core service powering this plugin is registered as an application on the AliExpress Open Platform. This integration is built specifically for the Dropshipping API, where the application is authorized through a buyer account that has been activated in the AliExpress Dropshipping Program.
+
 = Can I bulk load items from AliExpress? =
 Yes. In Lite you can retrieve items one by one or in small batches. In Pro you can bulk load using CSV files, advanced filters, or entire categories.
 
@@ -266,6 +272,12 @@ Discover how AliNext automates order fulfillment in WooCommerce dropshipping sto
 [youtube https://youtu.be/S5368Pvo_F0]
  
 == Changelog ==
+= 3.7.5 - 2026-11-03 =
+* Improved: Autocomplete dropdown for category selector in built-in product search.
+* Added: Clickable category/subcategory menus on product cards in search results, with search within selected category.
+* Added: Periodic category ID refresh for search stability.
+* Fix: minor bugs
+
 = 3.7.4 - 2026-09-28 =
 * Fix: Corrected the order country fallback to use billing/default settings in the fulfillment popup (premium).
 * Fix: Phone override is now applied only when both the country code and phone number are set in the settings (premium).
@@ -298,17 +310,6 @@ Discover how AliNext automates order fulfillment in WooCommerce dropshipping sto
 * Fix: Wizard page is now clearer and faster to configure, saving you time during setup
 * Fix: Removed PHP warning messages on admin pages for a smoother experience
 * Fix: Various minor bugs resolved to improve overall stability and reliability
-
-= 3.6.8 - 2026-05-12 =
-* Fix: prevent frontend display issues in variable products (rare variation bug fixed)
-* Fix: fix wizard on activation bug
-* Fix: chrome extension connection bug
-* Add: mbstring extension check to SystemInfo
-* Fix: Various minor bug fixes
-
-= 3.6.7 - 2026-04-26 =
-* Added compatibility AliNext with WooCommerce 10.4
-* Fix: Various minor bug fixes
 
 == Upgrade Notice ==
 = 3.7.3 =

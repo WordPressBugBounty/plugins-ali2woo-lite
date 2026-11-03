@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit14921f2e2e092055ac9f41545852a15d
+class ComposerStaticInit03cd0c13740cd94436bb8e66ef316635
 {
     public static $files = array (
         'b33e3d135e5d9e47d845c576147bda89' => __DIR__ . '/..' . '/php-di/php-di/src/functions.php',
@@ -104,6 +104,7 @@ class ComposerStaticInit14921f2e2e092055ac9f41545852a15d
         'AliNext_Lite\\BaseJobWithWorkers' => __DIR__ . '/../..' . '/includes/classes/job/BaseJobWithWorkers.php',
         'AliNext_Lite\\BlankConverter' => __DIR__ . '/../..' . '/includes/classes/controller/BlankConverter.php',
         'AliNext_Lite\\Capability' => __DIR__ . '/../..' . '/includes/classes/enum/Capability.php',
+        'AliNext_Lite\\CategoryHelper' => __DIR__ . '/../..' . '/includes/classes/utils/CategoryHelper.php',
         'AliNext_Lite\\CommonSettingService' => __DIR__ . '/../..' . '/includes/classes/service/setting/CommonSettingService.php',
         'AliNext_Lite\\Constants' => __DIR__ . '/../..' . '/includes/classes/utils/Constants.php',
         'AliNext_Lite\\Country' => __DIR__ . '/../..' . '/includes/classes/model/Country.php',
@@ -369,9 +370,9 @@ class ComposerStaticInit14921f2e2e092055ac9f41545852a15d
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit14921f2e2e092055ac9f41545852a15d::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit14921f2e2e092055ac9f41545852a15d::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit14921f2e2e092055ac9f41545852a15d::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit03cd0c13740cd94436bb8e66ef316635::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit03cd0c13740cd94436bb8e66ef316635::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit03cd0c13740cd94436bb8e66ef316635::$classMap;
 
         }, null, ClassLoader::class);
     }

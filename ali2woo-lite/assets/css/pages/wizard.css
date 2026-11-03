@@ -131,7 +131,8 @@
     margin-top: 2px;
 }
 
-.a2wl-column .a2wl-field__desc {
+.a2wl-column .a2wl-field__desc,
+.a2wl-field .a2wl-field__desc {
     font-size: 12px;
     color: #6b7280;
     line-height: 1.4;
