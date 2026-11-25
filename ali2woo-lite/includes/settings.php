@@ -221,7 +221,7 @@ class Settings
         'aliship_not_available_time_max' => 30,
 
         'json_api_base' => 'a2wl_api',
-        'json_api_controllers' => 'core,auth',
+        'json_api_controllers' => 'core',
 
         'system_message_last_update' => 0,
         self::SETTING_SYSTEM_MESSAGE => [],

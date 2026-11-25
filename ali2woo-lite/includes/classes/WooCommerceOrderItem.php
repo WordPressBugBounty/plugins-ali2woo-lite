@@ -97,18 +97,19 @@ class WooCommerceOrderItem
         return false;
     }
 
+    public static function check_is_shipped(string $status): bool
+    {
+        $checkStatus = strtolower(trim($status));
+        $allowedStatuses = ['seller_shipped', 'seller_send_goods', 'wait_buyer_accept_goods'];
+
+        return in_array($checkStatus, $allowedStatuses, true);
+    }
+
     public function is_shipped(): bool
     {
         $status = $this->get_tracking_status();
 
-        if ($status) {
-            $checkStatus = strtolower(trim($status));
-            $allowedStatuses = ['seller_shipped', 'seller_send_goods', 'wait_buyer_accept_goods'];
-
-            return in_array($checkStatus, $allowedStatuses, true);
-        }
-
-        return false;
+        return $status ? self::check_is_shipped($status) : false;
     }
 
     public function get_external_product_id(): ?string
@@ -208,13 +209,20 @@ class WooCommerceOrderItem
         return "";
     }
 
+    public function get_carrier_url(): string
+    {
+        $tracking_data = $this->get_tracking_data();
+
+        return isset($tracking_data['carrier_url']) ? (string) $tracking_data['carrier_url'] : '';
+    }
+
     public function get_ali_order_item_link()
     {
         $external_order_id = $this->get_external_order_id();
 
         if ($external_order_id) {
-            $url = "https://trade.aliexpress.com/order_detail.htm?orderId={$external_order_id}";
-            return "<a target='_blank' href='{$url}'>" . $external_order_id . "</a>";
+            $url = "https://trade.aliexpress.com/order_detail.htm?orderId=" . rawurlencode((string) $external_order_id);
+            return "<a target='_blank' rel='noopener noreferrer' href='" . esc_url($url) . "'>" . esc_html((string) $external_order_id) . "</a>";
         } else {
             return false;
         }
@@ -231,9 +239,9 @@ class WooCommerceOrderItem
             $carrier_name = $tracking_data['carrier_name'];
 
             if ($tracking_url && $carrier_name) {
-                return "<a target='_blank' href='{$tracking_url}'>" . $carrier_name . "</a>";
+                return "<a target='_blank' rel='noopener noreferrer' href='" . esc_url((string) $tracking_url) . "'>" . esc_html((string) $carrier_name) . "</a>";
             } else if ($carrier_name) {
-                return $carrier_name;
+                return esc_html((string) $carrier_name);
             }
 
         }
@@ -255,9 +263,9 @@ class WooCommerceOrderItem
             $tracking_url_template = apply_filters('a2wl_get_tracking_url_template', $tracking_url_template);
 
             foreach ($tracking_numbers as $tracking_number) {
-                $tracking_url = str_replace('{tracking_number}', $tracking_number, $tracking_url_template);
+                $tracking_url = str_replace('{tracking_number}', rawurlencode((string) $tracking_number), $tracking_url_template);
                 $link_title = esc_html__('Click to see the tracking information', 'ali2woo');
-                $tracking_numbers_formated[] = "<a target='_blank' title='{$link_title}' href='{$tracking_url}'>" . $tracking_number . "</a>";
+                $tracking_numbers_formated[] = "<a target='_blank' rel='noopener noreferrer' title='" . esc_attr($link_title) . "' href='" . esc_url($tracking_url) . "'>" . esc_html((string) $tracking_number) . "</a>";
             }
 
         } else {
@@ -290,29 +298,34 @@ class WooCommerceOrderItem
 
     public function update_tracking_data($tracking_codes, $carrier_name, $carrier_url, $tracking_status, $force_save = false)
     {
+        $tracking_codes = TrackingService::normalizeTrackingCodes(
+            is_array($tracking_codes) ? $tracking_codes : [$tracking_codes]
+        );
 
-        foreach ($tracking_codes as $tracking_number) {
-            $order_id = $this->orderItem->get_order_id();
-            //    $order_item_id =  $this->orderItem->get_id();
-            do_action('wcae_after_add_tracking_code', $order_id, $tracking_number);
-        }
-
-        $this->orderItem->update_meta_data(Constants::order_item_tracking_data_meta(), array("tracking_codes" => $tracking_codes, "carrier_name" => $carrier_name, "carrier_url" => $carrier_url, "tracking_status" => $tracking_status));
+        $this->orderItem->update_meta_data(
+            Constants::order_item_tracking_data_meta(),
+            array(
+                "tracking_codes" => $tracking_codes,
+                "carrier_name" => $carrier_name,
+                "carrier_url" => $carrier_url,
+                "tracking_status" => $tracking_status
+            )
+        );
 
         $this->has_changes = true;
+
         if ($force_save) {
             $this->save();
         }
+
+        $this->fire_legacy_tracking_hook($tracking_codes);
     }
 
     public function update_tracking_codes($tracking_codes, $force_save = false)
     {
-
-        foreach ($tracking_codes as $tracking_number) {
-            $order_id = $this->orderItem->get_order_id();
-            //    $order_item_id =  $this->orderItem->get_id();
-            do_action('wcae_after_add_tracking_code', $order_id, $tracking_number);
-        }
+        $tracking_codes = TrackingService::normalizeTrackingCodes(
+            is_array($tracking_codes) ? $tracking_codes : [$tracking_codes]
+        );
 
         $tracking_data = $this->get_tracking_data();
 
@@ -321,8 +334,36 @@ class WooCommerceOrderItem
         $this->orderItem->update_meta_data(Constants::order_item_tracking_data_meta(), $tracking_data);
 
         $this->has_changes = true;
+
         if ($force_save) {
             $this->save();
+        }
+
+        $this->fire_legacy_tracking_hook($tracking_codes);
+    }
+
+    /**
+     * Legacy hook for the old tracking plugins. It is disabled by default as
+     * soon as a new tracking provider with the "emails" capability is
+     * registered, so the old and the new add-on never send duplicate emails.
+     *
+     * @param array $tracking_codes
+     */
+    private function fire_legacy_tracking_hook(array $tracking_codes): void
+    {
+        $enabled = !TrackingProviderRegistry::getInstance()
+            ->hasCapability(TrackingProviderInterface::CAPABILITY_EMAILS);
+
+        $enabled = (bool) apply_filters(TrackingApi::FILTER_LEGACY_HOOK_ENABLED, $enabled);
+
+        if (!$enabled || empty($tracking_codes)) {
+            return;
+        }
+
+        $order_id = $this->orderItem->get_order_id();
+
+        foreach ($tracking_codes as $tracking_number) {
+            do_action('wcae_after_add_tracking_code', $order_id, $tracking_number);
         }
     }
 

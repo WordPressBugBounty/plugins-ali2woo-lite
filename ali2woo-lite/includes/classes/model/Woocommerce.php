@@ -9,6 +9,7 @@
 namespace AliNext_Lite;;
 use Exception;
 use Throwable;
+use WC_Order;
 use WC_Product_External;
 use WC_Product_Factory;
 use Automattic\WooCommerce\Utilities\OrderUtil;
@@ -2182,6 +2183,11 @@ class Woocommerce
             $order = wc_get_order($order_id);
 
             if ($order !== false) {
+                $TrackingService = a2wl_tracking_service();
+                $summaryBefore = $TrackingService->buildSummary($order);
+                $fromStatus = $order->get_status();
+                $newTrackingCodes = [];
+                $changes = [];
 
                 $order_items = $order->get_items();
 
@@ -2195,21 +2201,57 @@ class Woocommerce
                     $a2wl_order_item = new WooCommerceOrderItem($item);
 
                     $external_order_id = $a2wl_order_item->get_external_order_id();
+                    $check_tracking_codes = $a2wl_order_item->get_tracking_codes();
 
                     if ($external_order_id) {
 
                         $count_ext_order_ids = $count_ext_order_ids + 1;
 
-                        $check_tracking_codes = $a2wl_order_item->get_tracking_codes();
-
                         if (floatval($external_order_id) === floatval($ext_id)) {
+                            $item_changed = false;
+                            $incoming_codes = is_array($tracking_codes) ? $tracking_codes : [$tracking_codes];
+                            $added_codes = TrackingService::getNewTrackingCodes(
+                                $check_tracking_codes,
+                                $incoming_codes
+                            );
 
-                            $check_tracking_codes = array_unique(array_merge($check_tracking_codes, $tracking_codes));
+                            if (!empty($added_codes)) {
+                                $newTrackingCodes = array_merge($newTrackingCodes, $added_codes);
+                                $item_changed = true;
+                            }
 
-                            $a2wl_order_item->update_tracking_data($check_tracking_codes, $carrier_name, $carrier_url, $tracking_status);
+                            if (
+                                $a2wl_order_item->get_carrier_name() !== (string) $carrier_name ||
+                                $a2wl_order_item->get_carrier_url() !== (string) $carrier_url ||
+                                $a2wl_order_item->get_tracking_status() !== (string) $tracking_status
+                            ) {
+                                $item_changed = true;
+                            }
+
+                            $check_tracking_codes = array_values(array_unique(array_merge(
+                                $check_tracking_codes,
+                                $incoming_codes
+                            )));
+
+                            $a2wl_order_item->update_tracking_data(
+                                $check_tracking_codes,
+                                $carrier_name,
+                                $carrier_url,
+                                $tracking_status
+                            );
 
                             $a2wl_order_item->save();
 
+                            if ($item_changed) {
+                                $changes[] = [
+                                    'order_item_id' => (int) $a2wl_order_item->get_id(),
+                                    'external_order_id' => (string) $external_order_id,
+                                    'codes_added' => $added_codes,
+                                    'carrier_name' => (string) $carrier_name,
+                                    'carrier_url' => (string) $carrier_url,
+                                    'tracking_status' => (string) $tracking_status,
+                                ];
+                            }
                         }
 
                         if (!empty($check_tracking_codes)) {
@@ -2234,6 +2276,24 @@ class Woocommerce
                     $count_shipped
                 );
 
+                $freshOrder = wc_get_order($order_id);
+                $summaryAfter = $freshOrder ? $TrackingService->buildSummary($freshOrder) : $summaryBefore;
+                $toStatus = $freshOrder ? $freshOrder->get_status() : $fromStatus;
+                $newTrackingCodes = TrackingService::normalizeTrackingCodes($newTrackingCodes);
+
+                $TrackingService->dispatchTrackingEvents(
+                    (int) $order_id,
+                    $newTrackingCodes,
+                    $summaryBefore,
+                    $summaryAfter,
+                    $changes,
+                    $fromStatus,
+                    $toStatus
+                );
+
+                if (!empty($newTrackingCodes)) {
+                    $TrackingService->recordTrackingPresence((int) $order_id);
+                }
             }
 
         } catch (Throwable $e) {
@@ -2683,28 +2743,57 @@ class Woocommerce
         return implode(', ', $titleParts);
     }
 
-    private function switchOrderStatus($order, $aliexpressOrdersCount, $trackingCodesCount, $deliveredOrdersCount, $shippedOrdersCount): void
+    /**
+     * Re-evaluate the WooCommerce order status from a tracking summary.
+     *
+     * Used by the public tracking write API so add-ons never change the order
+     * status themselves. Returns the normalized status AliNext (Lite version) switched to,
+     * or an empty string when the status was not changed.
+     */
+    public function apply_tracking_order_status(int $order_id, TrackingSummaryDTO $summary): string
     {
-        if ($aliexpressOrdersCount > 0) {
-            if ($aliexpressOrdersCount === $trackingCodesCount) {
-                if ($deliveredOrdersCount === $aliexpressOrdersCount) {
+        $order = wc_get_order($order_id);
 
-                    $order_status = get_setting('delivered_order_status');
-
-                    if ($order_status !== "") {
-                        $order->update_status($order_status);
-                    }
-
-                } elseif ($shippedOrdersCount === $aliexpressOrdersCount) {
-
-                    $order_status = get_setting('tracking_code_order_status');
-
-                    if ($order_status !== "") {
-                        $order->update_status($order_status);
-                    }
-                }
-            }
+        if (!$order instanceof WC_Order) {
+            return '';
         }
+
+        return $this->switchOrderStatus(
+            $order,
+            $summary->externalOrdersCount,
+            $summary->itemsWithTracking,
+            $summary->itemsDelivered,
+            $summary->itemsShipped
+        );
+    }
+
+    private function switchOrderStatus($order, $aliexpressOrdersCount, $trackingCodesCount, $deliveredOrdersCount, $shippedOrdersCount): string
+    {
+        if ($aliexpressOrdersCount <= 0 || $aliexpressOrdersCount !== $trackingCodesCount) {
+            return '';
+        }
+
+        if ($deliveredOrdersCount === $aliexpressOrdersCount) {
+            $order_status = (string) get_setting('delivered_order_status');
+        } elseif ($shippedOrdersCount === $aliexpressOrdersCount) {
+            $order_status = (string) get_setting('tracking_code_order_status');
+        } else {
+            return '';
+        }
+
+        if ($order_status === '') {
+            return '';
+        }
+
+        $normalizedStatus = str_starts_with($order_status, 'wc-')
+            ? substr($order_status, 3)
+            : $order_status;
+
+        if ($order->get_status() !== $normalizedStatus) {
+            $order->update_status($order_status);
+        }
+
+        return $normalizedStatus;
     }
 
     /**

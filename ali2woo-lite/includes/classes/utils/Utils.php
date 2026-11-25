@@ -32,7 +32,16 @@ class Utils
 
     public static function wcae_strack_active()
     {
-        return is_plugin_active('woocommerce_aliexpress_shipment_tracking/index.php');
+        if (class_exists('WCAE_Shipment_Tracking')) {
+            return true;
+        }
+
+        if (!function_exists('is_plugin_active')) {
+            require_once ABSPATH . 'wp-admin/includes/plugin.php';
+        }
+
+        return is_plugin_active('woocommerce_aliexpress_shipment_tracking/index.php')
+            || is_plugin_active('aliexpress-shipping-tracking/index.php');
     }
 
     public static function update_post_terms_count($post_id)

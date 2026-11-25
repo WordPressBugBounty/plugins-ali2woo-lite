@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit03cd0c13740cd94436bb8e66ef316635
+class ComposerStaticInit73f3aeacc819fa45a0cc1f37ebf7d424
 {
     public static $files = array (
         'b33e3d135e5d9e47d845c576147bda89' => __DIR__ . '/..' . '/php-di/php-di/src/functions.php',
@@ -136,7 +136,6 @@ class ComposerStaticInit03cd0c13740cd94436bb8e66ef316635
         'AliNext_Lite\\ImportedProductService' => __DIR__ . '/../..' . '/includes/classes/service/ImportedProductService.php',
         'AliNext_Lite\\ImportedProductServiceFactory' => __DIR__ . '/../..' . '/includes/classes/factory/ImportedProductServiceFactory.php',
         'AliNext_Lite\\JSON_API' => __DIR__ . '/../..' . '/includes/libs/json_api/singletons/api.php',
-        'AliNext_Lite\\JSON_API_Auth_Controller' => __DIR__ . '/../..' . '/includes/libs/json_api/controllers/auth.php',
         'AliNext_Lite\\JSON_API_Core_Controller' => __DIR__ . '/../..' . '/includes/libs/json_api/controllers/core.php',
         'AliNext_Lite\\JSON_API_Query' => __DIR__ . '/../..' . '/includes/libs/json_api/singletons/query.php',
         'AliNext_Lite\\JSON_API_Response' => __DIR__ . '/../..' . '/includes/libs/json_api/singletons/response.php',
@@ -246,6 +245,14 @@ class ComposerStaticInit03cd0c13740cd94436bb8e66ef316635
         'AliNext_Lite\\TipOfDaySyncController' => __DIR__ . '/../..' . '/includes/classes/controller/TipOfDaySyncController.php',
         'AliNext_Lite\\TipOfDaySyncService' => __DIR__ . '/../..' . '/includes/classes/service/tip-of-day/TipOfDaySyncService.php',
         'AliNext_Lite\\TokenValidatorController' => __DIR__ . '/../..' . '/includes/classes/controller/TokenValidatorController.php',
+        'AliNext_Lite\\TrackingAddonPromoController' => __DIR__ . '/../..' . '/includes/classes/tracking/TrackingAddonPromoController.php',
+        'AliNext_Lite\\TrackingApi' => __DIR__ . '/../..' . '/includes/classes/tracking/TrackingApi.php',
+        'AliNext_Lite\\TrackingEntryDTO' => __DIR__ . '/../..' . '/includes/classes/tracking/TrackingEntryDTO.php',
+        'AliNext_Lite\\TrackingInitController' => __DIR__ . '/../..' . '/includes/classes/tracking/TrackingInitController.php',
+        'AliNext_Lite\\TrackingProviderInterface' => __DIR__ . '/../..' . '/includes/classes/tracking/TrackingProviderInterface.php',
+        'AliNext_Lite\\TrackingProviderRegistry' => __DIR__ . '/../..' . '/includes/classes/tracking/TrackingProviderRegistry.php',
+        'AliNext_Lite\\TrackingService' => __DIR__ . '/../..' . '/includes/classes/tracking/TrackingService.php',
+        'AliNext_Lite\\TrackingSummaryDTO' => __DIR__ . '/../..' . '/includes/classes/tracking/TrackingSummaryDTO.php',
         'AliNext_Lite\\TransferPageController' => __DIR__ . '/../..' . '/includes/classes/controller/TransferPageController.php',
         'AliNext_Lite\\Update' => __DIR__ . '/../..' . '/includes/classes/utils/Update.php',
         'AliNext_Lite\\UpdateFulfillmentShippingResult' => __DIR__ . '/../..' . '/includes/classes/dto/UpdateFulfillmentShippingResult.php',
@@ -370,9 +377,9 @@ class ComposerStaticInit03cd0c13740cd94436bb8e66ef316635
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit03cd0c13740cd94436bb8e66ef316635::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit03cd0c13740cd94436bb8e66ef316635::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit03cd0c13740cd94436bb8e66ef316635::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit73f3aeacc819fa45a0cc1f37ebf7d424::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit73f3aeacc819fa45a0cc1f37ebf7d424::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit73f3aeacc819fa45a0cc1f37ebf7d424::$classMap;
 
         }, null, ClassLoader::class);
     }

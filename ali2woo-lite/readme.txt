@@ -7,7 +7,7 @@ License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Stable tag: trunk
 Requires PHP: 8.0
-WC tested up to: 11.2
+WC tested up to: 11.3
 WC requires at least: 5.0
 
 AliNext is an AliExpress Dropshipping Plugin for WooCommerce trusted by 200,000+ stores. Fast import, reviews, pricing rules & automated order fulfillment.
@@ -272,6 +272,12 @@ Discover how AliNext automates order fulfillment in WooCommerce dropshipping sto
 [youtube https://youtu.be/S5368Pvo_F0]
  
 == Changelog ==
+= 3.7.6 - 2026-11-25 =
+* Add: Сompatibility with Woocommerce 11.3
+* Fix: Security vulnerability in the Chrome extension connection module
+* Fix: minor bugs and stability improvements
+
+
 = 3.7.5 - 2026-11-03 =
 * Improved: Autocomplete dropdown for category selector in built-in product search.
 * Added: Clickable category/subcategory menus on product cards in search results, with search within selected category.

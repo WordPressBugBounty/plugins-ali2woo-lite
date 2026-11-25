@@ -48,19 +48,10 @@ class JSON_API_Core_Controller
     public function permissions($method)
     {
         global $a2wl_json_api;
-        $protected_methods = array('add_product', 'upd_product', 'del_product', 'get_products', 'get_products_info', 'upd_order', 'get_settings', 'get_orders', 'update_tracking_data');
-        if (in_array($method, $protected_methods)) {
+        $protected_methods = array('add_product', 'del_product', 'get_products_info', 'get_settings');
+        if (in_array($method, $protected_methods, true)) {
             $a2wl_key = $a2wl_json_api->query->get('a2w-key');
-            if (!empty($a2wl_key)) {
-                // new auth method
-                return $a2wl_json_api->query->is_valid_api_key($a2wl_key);
-            } else {
-                // old auth method
-                if ($a2wl_json_api->query->cookie && wp_validate_auth_cookie($a2wl_json_api->query->cookie, 'logged_in')) {
-                    return true;
-                }
-                return false;
-            }
+            return !empty($a2wl_key) && $a2wl_json_api->query->is_valid_api_key($a2wl_key);
         }
         return true;
     }
@@ -118,48 +109,6 @@ class JSON_API_Core_Controller
         return $result;
     }
 
-    public function upd_product()
-    {
-        global $a2wl_json_api;
-
-        $product_id = $_REQUEST['id'];
-        if (empty($product_id)) {
-            $a2wl_json_api->error("No ID specified. Include 'id' var in your request.");
-        } else {
-
-            $product = $this->ProductImportModel->get_product($product_id);
-            if (!$product) {
-                $product = array('id' => $product_id);
-            }
-
-            if (!empty($_REQUEST['url'])) {
-                $product['url'] = $_REQUEST['url'];
-            }
-            if (!empty($_REQUEST['thumb'])) {
-                $product['thumb'] = $_REQUEST['thumb'];
-            }
-            if (!empty($_REQUEST['price'])) {
-                $product['price'] = str_replace(",", ".", $_REQUEST['price']);
-            }
-            if (!empty($_REQUEST['price_min'])) {
-                $product['price_min'] = str_replace(",", ".", $_REQUEST['price_min']);
-            }
-            if (!empty($_REQUEST['price_max'])) {
-                $product['price_max'] = str_replace(",", ".", $_REQUEST['price_max']);
-            }
-            if (!empty($_REQUEST['title'])) {
-                $product['title'] = $_REQUEST['title'];
-            }
-            if (!empty($_REQUEST['currency'])) {
-                $product['currency'] = $_REQUEST['currency'];
-            }
-
-            $this->ProductImportModel->upd_product($product);
-        }
-
-        return array();
-    }
-
     public function del_product()
     {
         global $a2wl_json_api;
@@ -171,23 +120,6 @@ class JSON_API_Core_Controller
             $this->ProductImportModel->del_product($product_id);
         }
         return array();
-    }
-
-    public function get_products()
-    {
-        global $a2wl_json_api;
-
-        $tmp_products = $this->ProductImportModel->get_product_list();
-
-        if (isset($_REQUEST['html'])) {
-            return array('products' => $tmp_products);
-        } else {
-            $result = array();
-            foreach ($tmp_products as $id => $p) {
-                $result[$id] = array('id' => $id);
-            }
-            return array('products' => $result);
-        }
     }
 
     public function get_products_info()
@@ -206,131 +138,6 @@ class JSON_API_Core_Controller
         } else {
             $a2wl_json_api->error("You should pass products id.");
         }
-    }
-
-    public function upd_order()
-    {
-        global $a2wl_json_api;
-
-        $order_id = $_REQUEST['id'];
-        if (empty($order_id)) {
-            $a2wl_json_api->error("No ID specified. Include 'id' var in your request.");
-        } else {
-
-            $order = wc_get_order($order_id);
-
-            if ($order === false) {
-                $a2wl_json_api->error("Did not find the appropriate Woocommerce order.");
-            } else {
-                if (isset($_REQUEST['match_orders']) && !empty($_REQUEST['match_orders'])) {
-                    $matchOrders = $_REQUEST['match_orders'];
-
-                    $order_items = $order->get_items();
-                    if (count($order_items)) {
-                        foreach ($matchOrders as $matchOrder) {
-                            $external_order_id = $matchOrder['orderId'];
-                            $orderTotal = $matchOrder['orderTotal'];
-                            if ($orderTotal) {
-                                //todo: we can save order total in a future plugin release
-                            }
-                            $matchProductIds = array_unique($matchOrder['matchProductIds']);
-                            foreach ($order_items as $item_id => $item) {
-
-                                $a2wl_order_item = new WooCommerceOrderItem($item);
-
-                                $external_id = $a2wl_order_item->get_external_product_id();
-
-                                if (in_array($external_id, $matchProductIds)) {
-
-                                    //save external order id if payment is done
-                                    //  if ( strtolower( trim( $matchOrder['orderStatus'] ) ) === 'wait_seller_send_goods' ) {
-                                    $a2wl_order_item->update_external_order($external_order_id, true);
-                                    // }
-
-                                }
-                            }
-                        }
-                    }
-
-                } else if (!empty($_REQUEST['external_id'])) {
-
-                    /* todo: $_REQUEST['external_id'] deprecated and it will be removed in a future versions of the chrome extension
-                     * use $_REQUEST['match_orders'] instead
-                     */
-                    $data = $_REQUEST['external_id'];
-
-                    $current_data = $order->get_meta(Constants::old_order_external_order_id(), false);
-
-                    if (is_array($data)) {
-                        foreach ($data as $code_value) {
-                            if (in_array($code_value, $current_data)) {
-                                continue;
-                            }
-
-                            $code_value = trim($code_value);
-                            if (!empty($code_value)) {
-                                $order->add_meta_data(Constants::old_order_external_order_id(), $code_value);
-                            }
-                        }
-                    } else {
-                        $code_value = $data;
-                        if (!in_array($code_value, $current_data)) {
-                            $order->add_meta_data(Constants::old_order_external_order_id(), $code_value);
-                        }
-                    }
-                }
-
-                $placed_order_status = get_setting('placed_order_status');
-                if ($placed_order_status !== "") {
-                    $order->update_status($placed_order_status);
-                }
-
-                $order->save();
-            }
-        }
-
-        return [];
-    }
-
-    public function get_orders()
-    {
-        global $a2wl_json_api;
-
-        $result = $this->WoocommerceModel->get_fulfilled_orders_data();
-
-        return array('orders' => $result);
-
-    }
-
-    public function update_tracking_data()
-    {
-        global $a2wl_json_api;
-
-        if (!isset($_REQUEST['order_array'])) {
-
-            $a2wl_json_api->error("No orders array specified. Include 'orders' array var in your request.");
-
-        } else {
-
-            $orders = json_decode(stripslashes($_REQUEST['order_array']), true);
-
-            foreach ($orders as $order) {
-
-                $order_id = intval($order['order_id']);
-                $ext_id = floatval($order['ext_order_id']);
-
-                $tracking_codes = isset($order['tracking_data']['tracking_codes']) ? $order['tracking_data']['tracking_codes'] : array();
-                $carrier_name = isset($order['tracking_data']['carrier_name']) ? $order['tracking_data']['carrier_name'] : '';
-                $carrier_url = isset($order['tracking_data']['carrier_url']) ? $order['tracking_data']['carrier_url'] : '';
-                $tracking_status = isset($order['tracking_data']['tracking_status']) ? $order['tracking_data']['tracking_status'] : '';
-
-                $result = $this->WoocommerceModel->save_tracking_code($order_id, $ext_id, $tracking_codes, $carrier_name, $carrier_url, $tracking_status);
-            }
-
-        }
-
-        return array();
-
     }
 
     public function get_settings(): array

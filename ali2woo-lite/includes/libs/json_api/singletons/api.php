@@ -50,7 +50,7 @@ class JSON_API
 
     function template_redirect()
     {
-        // Check to see if there's an appropriate API controller + method    
+        // Check to see if there's an appropriate API controller + method
         $controller = strtolower($this->query->get_controller());
         $available_controllers = $this->get_controllers();
         $enabled_controllers = explode(',', get_setting('json_api_controllers'));
@@ -339,7 +339,7 @@ class JSON_API
         return array_map('strtolower', $controllers);
     }
 
-    function get_enabled_controllers($default = 'core,auth')
+    function get_enabled_controllers($default = 'core')
     {
         return explode(',', get_setting('json_api_controllers', $default));
     }
@@ -381,7 +381,7 @@ class JSON_API
         if (defined('A2WL_JSON_API_CONTROLLERS')) {
             $default = A2WL_JSON_API_CONTROLLERS;
         } else {
-            $default = 'core,auth';
+            $default = 'core';
         }
         $active_controllers = explode(',', get_setting('json_api_controllers', $default));
         return (in_array($controller, $active_controllers));

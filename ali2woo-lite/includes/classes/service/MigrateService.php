@@ -66,6 +66,10 @@ class MigrateService
             $this->migrate_to_375();
         }
 
+        if (version_compare($cur_version, "3.7.6", '<')) {
+            $this->migrate_to_376();
+        }
+
         if (version_compare($cur_version, A2WL()->version, '<')) {
             update_option('a2wl_db_version', A2WL()->version, 'no');
         }
@@ -154,5 +158,13 @@ class MigrateService
         if (EditionHelper::isLite()) {
             $this->CriticalMessageService->clear();
         }
+    }
+
+    public function migrate_to_376(): void
+    {
+        update_option(
+            TrackingApi::OPTION_ADDON_URL,
+            'https://ali2woo.com/addons/woocommerce-aliexpress-shipment-tracking/'
+        );
     }
 }

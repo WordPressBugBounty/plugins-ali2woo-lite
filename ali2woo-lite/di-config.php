@@ -93,6 +93,7 @@ use AliNext_Lite\TipOfDayRepository;
 use AliNext_Lite\TipOfDayService;
 use AliNext_Lite\TipOfDaySyncService;
 use AliNext_Lite\TipOfDaySyncController;
+use AliNext_Lite\TrackingService;
 use AliNext_Lite\TokenValidatorController;
 use AliNext_Lite\VideoShortcodeService;
 use AliNext_Lite\WizardPageController;
@@ -521,6 +522,11 @@ return [
             
             get(PromoService::class),
             
+        ),
+    'AliNext_Lite\TrackingService' => create(TrackingService::class)
+        ->constructor(
+            get(Woocommerce::class),
+            get(WoocommerceService::class),
         ),
     'AliNext_Lite\TokenValidatorController' => create(TokenValidatorController::class)
         ->constructor(

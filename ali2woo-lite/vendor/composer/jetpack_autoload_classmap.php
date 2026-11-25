@@ -314,10 +314,6 @@ return array(
 		'version' => 'dev-main',
 		'path'    => $baseDir . '/includes/libs/json_api/singletons/api.php'
 	),
-	'AliNext_Lite\\JSON_API_Auth_Controller' => array(
-		'version' => 'dev-main',
-		'path'    => $baseDir . '/includes/libs/json_api/controllers/auth.php'
-	),
 	'AliNext_Lite\\JSON_API_Core_Controller' => array(
 		'version' => 'dev-main',
 		'path'    => $baseDir . '/includes/libs/json_api/controllers/core.php'
@@ -753,6 +749,38 @@ return array(
 	'AliNext_Lite\\TokenValidatorController' => array(
 		'version' => 'dev-main',
 		'path'    => $baseDir . '/includes/classes/controller/TokenValidatorController.php'
+	),
+	'AliNext_Lite\\TrackingAddonPromoController' => array(
+		'version' => 'dev-main',
+		'path'    => $baseDir . '/includes/classes/tracking/TrackingAddonPromoController.php'
+	),
+	'AliNext_Lite\\TrackingApi' => array(
+		'version' => 'dev-main',
+		'path'    => $baseDir . '/includes/classes/tracking/TrackingApi.php'
+	),
+	'AliNext_Lite\\TrackingEntryDTO' => array(
+		'version' => 'dev-main',
+		'path'    => $baseDir . '/includes/classes/tracking/TrackingEntryDTO.php'
+	),
+	'AliNext_Lite\\TrackingInitController' => array(
+		'version' => 'dev-main',
+		'path'    => $baseDir . '/includes/classes/tracking/TrackingInitController.php'
+	),
+	'AliNext_Lite\\TrackingProviderInterface' => array(
+		'version' => 'dev-main',
+		'path'    => $baseDir . '/includes/classes/tracking/TrackingProviderInterface.php'
+	),
+	'AliNext_Lite\\TrackingProviderRegistry' => array(
+		'version' => 'dev-main',
+		'path'    => $baseDir . '/includes/classes/tracking/TrackingProviderRegistry.php'
+	),
+	'AliNext_Lite\\TrackingService' => array(
+		'version' => 'dev-main',
+		'path'    => $baseDir . '/includes/classes/tracking/TrackingService.php'
+	),
+	'AliNext_Lite\\TrackingSummaryDTO' => array(
+		'version' => 'dev-main',
+		'path'    => $baseDir . '/includes/classes/tracking/TrackingSummaryDTO.php'
 	),
 	'AliNext_Lite\\TransferPageController' => array(
 		'version' => 'dev-main',

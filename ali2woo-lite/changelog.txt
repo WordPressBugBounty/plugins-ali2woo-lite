@@ -469,3 +469,8 @@
 * Added: Periodic category ID refresh for search stability.
 * Fix: minor bugs
 
+3.7.6
+* Add: Сompatibility with Woocommerce 11.3
+* Fix: Security vulnerability in the Chrome extension connection module
+* Fix: minor bugs and stability improvements
+

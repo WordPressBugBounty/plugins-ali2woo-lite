@@ -1,6 +1,10 @@
 <?php
 
 use AliNext_Lite\AbstractController;
+use AliNext_Lite\TrackingApi;
+use AliNext_Lite\TrackingProviderInterface;
+use AliNext_Lite\TrackingProviderRegistry;
+use AliNext_Lite\TrackingService;
 use WpOrg\Requests\Cookie\Jar;
 use WpOrg\Requests\Requests;
 use WpOrg\Requests\Response;
@@ -60,7 +64,7 @@ if (!function_exists('a2wl_random_str')) {
         }
         return implode('', $pieces);
     }
-} 
+}
 
 if (!function_exists('a2wl_init_error_handler')) {
 
@@ -588,5 +592,48 @@ if (!function_exists('a2wl_json_decode')) {
         }
 
         return json_decode($json, $assoc, $depth, $options);
+    }
+}
+
+if (!function_exists('a2wl_tracking_api_version')) {
+    /**
+     * Version of the public tracking integration API.
+     */
+    function a2wl_tracking_api_version(): string
+    {
+        return TrackingApi::VERSION;
+    }
+}
+
+if (!function_exists('a2wl_tracking_registry')) {
+    /**
+     * Registry of tracking providers registered by add-ons.
+     */
+    function a2wl_tracking_registry(): TrackingProviderRegistry
+    {
+        return TrackingProviderRegistry::getInstance();
+    }
+}
+
+if (!function_exists('a2wl_tracking_register_provider')) {
+    /**
+     * Register a tracking provider. Must be called on the
+     * "a2wl_tracking_providers_init" action.
+     */
+    function a2wl_tracking_register_provider(TrackingProviderInterface $provider): bool
+    {
+        return TrackingProviderRegistry::getInstance()->register($provider);
+    }
+}
+
+if (!function_exists('a2wl_tracking_service')) {
+    /**
+     * Read/write API for order tracking data.
+     */
+    function a2wl_tracking_service(): TrackingService
+    {
+        $container = A2WL()->getDI();
+
+        return $container ? $container->get(TrackingService::class) : new TrackingService();
     }
 }

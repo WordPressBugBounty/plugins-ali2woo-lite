@@ -232,6 +232,16 @@ class OrderDataTabController extends AbstractController
     public function woocommerce_process_shop_order_meta($order_id): void
     {
         $order = wc_get_order($order_id);
+
+        if (!$order) {
+            return;
+        }
+
+        $TrackingService = a2wl_tracking_service();
+        $summaryBefore = $TrackingService->buildSummary($order);
+        $newTrackingCodes = [];
+        $changes = [];
+
         $order_items = $order->get_items();
 
         foreach ($order_items as $item_id => $item) {
@@ -247,25 +257,58 @@ class OrderDataTabController extends AbstractController
             }
 
             if (isset($_POST['a2wl_tracking_code_' . $item_id]) && !empty($_POST['a2wl_tracking_code_' . $item_id])) {
-                $tracking_codes = explode(',', $_POST['a2wl_tracking_code_' . $item_id]);
-                $tracking_codes = array_map('trim', $tracking_codes);
+                $tracking_codes = explode(',', (string) wp_unslash($_POST['a2wl_tracking_code_' . $item_id]));
+                $tracking_codes = TrackingService::normalizeTrackingCodes($tracking_codes);
+
+                $added_codes = TrackingService::getNewTrackingCodes(
+                    $a2wl_order_item->get_tracking_codes(),
+                    $tracking_codes
+                );
+
+                if (!empty($added_codes)) {
+                    $newTrackingCodes = array_merge($newTrackingCodes, $added_codes);
+                    $changes[] = [
+                        'order_item_id' => (int) $a2wl_order_item->get_id(),
+                        'external_order_id' => (string) $a2wl_order_item->get_external_order_id(),
+                        'codes_added' => $added_codes,
+                    ];
+                }
 
                 $a2wl_order_item->update_tracking_codes($tracking_codes);
 
             }
 
             if ($a2wl_order_item->save()) {
-                $order->add_order_note(esc_html__('The order external ID(s) and/or tracking numbers have been added to the order manually.', 'ali2woo'), false, true);
+                $orderNote = esc_html__(
+                        'The order external ID(s) and/or tracking numbers have been added to the order manually.',
+                        'ali2woo'
+                );
+                $order->add_order_note($orderNote, false, true);
             }
 
         }
 
+        $newTrackingCodes = TrackingService::normalizeTrackingCodes($newTrackingCodes);
+        $freshOrder = wc_get_order($order_id);
+        $summaryAfter = $freshOrder ? $TrackingService->buildSummary($freshOrder) : $summaryBefore;
+
+        $TrackingService->dispatchTrackingEvents(
+            (int) $order_id,
+            $newTrackingCodes,
+            $summaryBefore,
+            $summaryAfter,
+            $changes
+        );
+
+        if (!empty($newTrackingCodes)) {
+            $TrackingService->recordTrackingPresence((int) $order_id);
+        }
     }
 
     public function woocommerce_order_item_display_meta_key($display_key, $meta, $item)
     {
 
-        //todo: maybe remove this code? THese metas are not displayed on th order edit page
+        //todo: maybe remove this code? These meta fields are not displayed on th order edit page
 
         if ($meta->key === Shipping::get_order_item_shipping_meta_key()) {
             $display_key = esc_html__('Shipping Info', 'ali2woo');
