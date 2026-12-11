@@ -5,7 +5,7 @@
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
-        'reference' => '9da763570184ffde16b9b60c73bdcfc291aca032',
+        'reference' => 'ffd2ceef93f0284ee906f104e16eaf5365e7d593',
         'name' => 'ali2woo/alinext-lite',
         'dev' => false,
     ),
@@ -16,7 +16,7 @@
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
-            'reference' => '9da763570184ffde16b9b60c73bdcfc291aca032',
+            'reference' => 'ffd2ceef93f0284ee906f104e16eaf5365e7d593',
             'dev_requirement' => false,
         ),
         'automattic/jetpack-autoloader' => array(

@@ -33,7 +33,7 @@ class PromoService
             'local_regular_price' => '22.00',
             'currency' => 'EUR',
             'evaluateScore' => 4.8,
-            'purchases' => 102778,
+            'purchases' => 153423,
             'button_cta' => 'Get Full Version',
         ];
     }

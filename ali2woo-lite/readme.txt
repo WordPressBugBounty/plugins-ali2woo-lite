@@ -2,7 +2,7 @@
 Contributors: ali2woo
 Tags: aliexpress dropshipping plugin, dropshipping plugin, aliexpress dropshipping, woocommerce dropshipping​, dropshipping
 Requires at least: 5.9
-Tested up to: 7.1
+Tested up to: 7.2
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Stable tag: trunk
@@ -28,6 +28,16 @@ AliNext is the evolved version of the popular Ali2Woo plugin. Import products fr
 👉 Want more? [Upgrade to AliNext Pro](https://ali2woo.com/dropshipping-plugin/) for unlimited API calls, extended shipping automation, staff permissions, automatic product sync, and priority support.
 
 Please note: this plugin uses the official AliExpress Dropshipping API, so you need to connect your account to place and synchronize orders. You can also use the plugin with your own WordPress theme to sell products. The plugin requires PHP version 8.0 or higher, and it runs very fast thanks to the performance improvements of the latest PHP core.
+
+== For WooCommerce Agencies & Developers ==
+
+AliNext helps WooCommerce agencies and developers build and manage AliExpress dropshipping stores for clients.
+
+AliNext Lite is intended for individual store owners and standalone stores. Businesses managing multiple client stores can contact us to discuss custom Agency licensing, including a shared API quota and licensing terms tailored to their needs.
+
+👉 [Explore AliNext Agency Solutions](https://ali2woo.com/for-dropshipping-agencies/)
+
+== Main Use Cases ==
 
 Typically, this plugin is used in two main scenarios:
 
@@ -272,6 +282,11 @@ Discover how AliNext automates order fulfillment in WooCommerce dropshipping sto
 [youtube https://youtu.be/S5368Pvo_F0]
  
 == Changelog ==
+= 3.7.7 - 2026-12-11 =
+* Add: Сompatibility with WordPress 7.2
+* Fix: Security vulnerability in the core controller
+* Fix: minor bugs and stability improvements
+
 = 3.7.6 - 2026-11-25 =
 * Add: Сompatibility with Woocommerce 11.3
 * Fix: Security vulnerability in the Chrome extension connection module
@@ -290,32 +305,6 @@ Discover how AliNext automates order fulfillment in WooCommerce dropshipping sto
 * Add: Added the Israel (IL) region to the plugin settings (premium).
 * Fix: Improved Access Token management to seamlessly switch between different AliExpress accounts using their respective tokens.
 * Tweak: Removed the "Import in the background" option. The import process now always runs in the background by default, so you no longer need to keep the website open while products are loading
-
-= 3.7.3 - 2026-09-07 =
-* Add: redesign order edit form with compact layout and collapsible additional fields (premium)
-* Fix: match placed AliExpress order to WC item by sku_id (premium)
-* Add: srb (serbia) region to the plugin settings (premium)
-* Improve: reorganize fulfillment settings into collapsible 'Address overrides' section (premium)
-* Add: migrate alicdn.com image URLs to aliexpress-media.com
-* Add: Сompatibility with WooCommerce 11.1
-* Add: Сompatibility with Wordpress 7.1
-* Fix: Various minor bugs resolved to improve overall stability and reliability
-
-= 3.7.1 - 2026-07-13 =
-* Improve: PHP 8+ support
-* Improve: Tip of the Day feature
-* Add: Сompatibility with WooCommerce 10.9
-
-= 3.7.0 - 2026-06-09 =
-* Add: Improve plugin stability during activation
-* Add: Support for WordPress 7.0
-* Fix: Wizard page deactivation form
-
-= 3.6.9 - 2026-05-29 =
-* Add: Deactivation survey page, making it easy for you to share feedback and shape future updates
-* Fix: Wizard page is now clearer and faster to configure, saving you time during setup
-* Fix: Removed PHP warning messages on admin pages for a smoother experience
-* Fix: Various minor bugs resolved to improve overall stability and reliability
 
 == Upgrade Notice ==
 = 3.7.3 =

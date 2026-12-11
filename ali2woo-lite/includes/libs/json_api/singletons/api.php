@@ -24,6 +24,7 @@ class JSON_API
     public JSON_API_Query $query;
     private JSON_API_Response $response;
     private mixed $controller;
+    private ?array $controllers_cache = null;
 
     function __construct(string $root_menu_slug)
     {
@@ -332,11 +333,35 @@ class JSON_API
 
     function get_controllers()
     {
+        if ($this->controllers_cache !== null) {
+            return $this->controllers_cache;
+        }
+
         $controllers = array();
         $this->check_directory_for_controllers(A2WL_JSON_API_DIR . "/controllers", $controllers);
         $this->check_directory_for_controllers(get_stylesheet_directory(), $controllers);
         $controllers = apply_filters('a2wl_json_api_controllers', $controllers);
-        return array_map('strtolower', $controllers);
+        $this->controllers_cache = array_map('strtolower', $controllers);
+
+        return $this->controllers_cache;
+    }
+
+    /**
+     * Validate an untrusted controller name against the allow-list of known
+     * controllers. Guards against path traversal / arbitrary file inclusion.
+     */
+    function is_valid_controller($controller): bool
+    {
+        if (!is_string($controller) || $controller === '') {
+            return false;
+        }
+
+        // Reject anything that is not a plain identifier (blocks "/", "\", null bytes, "..")
+        if (!preg_match('/^[a-zA-Z0-9_]+$/', $controller)) {
+            return false;
+        }
+
+        return in_array(strtolower($controller), $this->get_controllers(), true);
     }
 
     function get_enabled_controllers($default = 'core')
@@ -439,16 +464,38 @@ class JSON_API
 
     function controller_path($controller)
     {
+        // Defense in depth: never build a filesystem path from an untrusted
+        // controller name. Reject traversal, slashes, null bytes and any name
+        // that is not on the allow-list of known controllers.
+        if (!$this->is_valid_controller($controller)) {
+            return null;
+        }
+
+        $controller = strtolower($controller);
         $json_api_path = A2WL_JSON_API_DIR . "/controllers/$controller.php";
         $theme_dir = get_stylesheet_directory();
         $theme_path = "$theme_dir/$controller.php";
-        if (file_exists($theme_path)) {
-            $path = $theme_path;
-        } else if (file_exists($json_api_path)) {
-            $path = $json_api_path;
-        } else {
-            $path = null;
+
+        $allowed_dirs = array(
+            realpath(A2WL_JSON_API_DIR . "/controllers"),
+            realpath($theme_dir),
+        );
+
+        $path = null;
+        foreach (array($theme_path, $json_api_path) as $candidate) {
+            $real = realpath($candidate);
+            if ($real === false || !is_file($real)) {
+                continue;
+            }
+
+            foreach ($allowed_dirs as $allowed_dir) {
+                if ($allowed_dir !== false && strpos($real, $allowed_dir . DIRECTORY_SEPARATOR) === 0) {
+                    $path = $real;
+                    break 2;
+                }
+            }
         }
+
         $controller_class = $this->controller_class($controller);
 
         return apply_filters("{$controller_class}_path", $path);

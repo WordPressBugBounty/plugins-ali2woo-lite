@@ -12,7 +12,7 @@ namespace AliNext_Lite;;
 
 use DOMDocument;
 use Exception;
-use function WP_Error;
+use WP_Error;
 
 class Attachment
 {
@@ -205,6 +205,49 @@ class Attachment
         }
     }
 
+    /**
+     * Allowed image mime types mapped to their canonical file extensions.
+     *
+     * Only raster image types that getimagesize() can detect are allowed here,
+     * so the extension is always derived from verified file content.
+     */
+    private static function allowedImageMimeToExt(): array
+    {
+        return array(
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/gif' => 'gif',
+            'image/bmp' => 'bmp',
+            'image/tiff' => 'tif',
+            'image/webp' => 'webp',
+            'image/avif' => 'avif',
+            'image/x-icon' => 'ico',
+            'image/vnd.microsoft.icon' => 'ico',
+        );
+    }
+
+    /**
+     * Determine a safe image file extension from the actual file content.
+     *
+     * @return string|null Extension without the leading dot, or null when the
+     *                     file is not a valid raster image.
+     */
+    public static function getImageExtensionFromFile(string $path): ?string
+    {
+        if ($path === '' || !is_readable($path)) {
+            return null;
+        }
+
+        $imageInfo = wp_getimagesize($path);
+        if ($imageInfo === false || empty($imageInfo['mime'])) {
+            return null;
+        }
+
+        $map = self::allowedImageMimeToExt();
+
+        return $map[$imageInfo['mime']] ?? null;
+    }
+
     public function create_attachment_from_data($post_id, $file_data, $params = array())
     {
         require_once ABSPATH . 'wp-admin/includes/file.php';
@@ -214,26 +257,33 @@ class Attachment
         $title = isset($params['title']) ? $params['title'] : "";
         $alt = isset($params['alt']) ? $params['alt'] : "";
 
-        $matches = array();
-        preg_match('/data:(.*?);/', $file_data, $matches);
-        $ext = Attachment::mime2ext($matches[1]);
+        if (!is_string($file_data) || !preg_match('/^data:.*?;base64,(.*)$/s', $file_data, $matches)) {
+            return new WP_Error('upload_error', "Can't find file ext");
+        }
+
+        // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode
+        $image_data = base64_decode($matches[1]);
+        if ($image_data === false || $image_data === '') {
+            return new WP_Error('upload_error', "Can't find file ext");
+        }
+
+        $tmp_file = wp_tempnam('a2wl-image');
+        if (!$tmp_file) {
+            return new WP_Error('upload_error', 'File not created');
+        }
+
+        file_put_contents($tmp_file, $image_data);
+
+        $ext = self::getImageExtensionFromFile($tmp_file);
         if (!$ext) {
-            return WP_Error('upload_error', "Can't find file ext");
-        }
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-        $image_data = file_get_contents($file_data);
-
-        $wp_upload_dir = wp_upload_dir();
-        $image_filename = wp_unique_filename($wp_upload_dir['path'], wp_rand() . "." . $ext);
-        $image = $wp_upload_dir['path'] . '/' . $image_filename;
-
-        file_put_contents($image, $image_data);
-
-        if (!file_exists($image)) {
-            return WP_Error('upload_error', 'File not created');
+            @unlink($tmp_file);
+            return new WP_Error('upload_error', "Can't find file ext");
         }
 
-        $file_array = array('name' => basename($image), 'size' => filesize($image), 'tmp_name' => $image);
+        $file_array = array(
+            'name' => 'a2wl-image-' . wp_rand() . '.' . $ext,
+            'tmp_name' => $tmp_file,
+        );
 
         if (isset($params['inner_post_id'])) {
             $file_array['inner_post_id'] = $params['inner_post_id'];
@@ -244,6 +294,12 @@ class Attachment
         }
 
         $attach_id = media_handle_sideload($file_array, $post_id, $title);
+
+        // media_handle_sideload() moves the file on success; make sure a rejected
+        // upload leaves nothing behind in the temp directory.
+        if (file_exists($tmp_file)) {
+            @unlink($tmp_file);
+        }
 
         if ($attach_id) {
             if (!empty($title)) {
@@ -263,34 +319,20 @@ class Attachment
         require_once ABSPATH . 'wp-admin/includes/media.php';
         require_once ABSPATH . 'wp-admin/includes/image.php';
 
-        $file_temp = $file['tmp_name'];
-        $file_mime = $file['type'];
+        $file_temp = $file['tmp_name'] ?? '';
 
         $title = $params['title'] ?? "";
         $alt = $params['alt'] ?? "";
 
-        $ext = Attachment::mime2ext($file_mime);
+        $ext = self::getImageExtensionFromFile($file_temp);
         if (!$ext) {
-            return WP_Error('upload_error', "Can't find file ext");
-        }
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-        $image_data = file_get_contents($file_temp);
-
-        $wp_upload_dir = wp_upload_dir();
-        $image_filename = wp_unique_filename($wp_upload_dir['path'], wp_rand() . "." . $ext);
-        $image = $wp_upload_dir['path'] . '/' . $image_filename;
-
-        file_put_contents($image, $image_data);
-
-        if (!file_exists($image)) {
-            return WP_Error('upload_error', 'File not created');
+            return new WP_Error('upload_error', "Can't find file ext");
         }
 
-        $file_array = [
-            'name' => basename($image),
-            'size' => filesize($image),
-            'tmp_name' => $image
-        ];
+        $file_array = array(
+            'name' => 'a2wl-image-' . wp_rand() . '.' . $ext,
+            'tmp_name' => $file_temp,
+        );
 
         if (isset($params['inner_post_id'])) {
             $file_array['inner_post_id'] = $params['inner_post_id'];
@@ -319,21 +361,44 @@ class Attachment
 
     private function download_url($url)
     {
+        require_once ABSPATH . 'wp-admin/includes/file.php';
+
         $wp_upload_dir = wp_upload_dir();
         $parsed_url = wp_parse_url($url);
-        $pathinfo = pathinfo($parsed_url['path']);
+        $pathinfo = isset($parsed_url['path']) ? pathinfo($parsed_url['path']) : [];
         if (!$pathinfo || !isset($pathinfo['extension'])) {
             return false;
         }
-        $dest_filename = wp_unique_filename($wp_upload_dir['path'], wp_rand() . "." . $pathinfo['extension']);
-
-        $dest_path = $wp_upload_dir['path'] . '/' . $dest_filename;
 
         $response = a2wl_remote_get($url);
         if (is_wp_error($response)) {
             return false;
-        } elseif (!in_array($response['response']['code'], array(404, 403))) {
-            file_put_contents($dest_path, $response['body']);
+        }
+        if (in_array($response['response']['code'], array(404, 403))) {
+            return false;
+        }
+
+        $tmp_file = wp_tempnam('a2wl-image');
+        if (!$tmp_file) {
+            return false;
+        }
+        file_put_contents($tmp_file, $response['body']);
+
+        $ext = self::getImageExtensionFromFile($tmp_file);
+        if (!$ext) {
+            @unlink($tmp_file);
+            return false;
+        }
+
+        $dest_filename = wp_unique_filename($wp_upload_dir['path'], wp_rand() . "." . $ext);
+        $dest_path = $wp_upload_dir['path'] . '/' . $dest_filename;
+
+        if (!@rename($tmp_file, $dest_path)) {
+            if (!@copy($tmp_file, $dest_path)) {
+                @unlink($tmp_file);
+                return false;
+            }
+            @unlink($tmp_file);
         }
 
         if (!file_exists($dest_path)) {

@@ -59,8 +59,12 @@ class JSON_API_Core_Controller
     public function info()
     {
         global $a2wl_json_api;
-        if (!empty($a2wl_json_api->query->controller)) {
-            return $a2wl_json_api->controller_info($a2wl_json_api->query->controller);
+        $controller = $a2wl_json_api->query->controller;
+        if (!empty($controller)) {
+            if (!$a2wl_json_api->is_valid_controller($controller)) {
+                $a2wl_json_api->error("Unknown controller '$controller'.");
+            }
+            return $a2wl_json_api->controller_info($controller);
         } else {
             $active_controllers = explode(',', get_setting('json_api_controllers'));
             $controllers = array_intersect($a2wl_json_api->get_controllers(), $active_controllers);

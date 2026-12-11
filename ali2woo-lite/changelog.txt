@@ -474,3 +474,8 @@
 * Fix: Security vulnerability in the Chrome extension connection module
 * Fix: minor bugs and stability improvements
 
+3.7.7
+* Add: Сompatibility with WordPress 7.2
+* Fix: Security vulnerability in the core controller
+* Fix: minor bugs and stability improvements
+
